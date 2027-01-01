@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qué animal eres en Corea?</title>
+<meta name="description" content="Pon tu fecha de nacimiento y descubre tu animal y tu color.">
+<meta property="og:title" content="Qué animal eres en Corea?">
+<meta property="og:description" content="Pon tu fecha de nacimiento y descubre tu animal y tu color.">
+<meta property="og:image" content="https://coreanoextra.github.io/zodiaco/og.jpg">
+<meta name="theme-color" content="#FEF1DD">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="montserrat.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="form">
+<main id="app">
+  <div class="sky" aria-hidden="true"></div>
+  <header id="head" aria-live="polite">
+    <h1 id="title">Qué <mark>animal</mark> eres en Corea?</h1>
+    <p id="sub">Tu año de nacimiento tiene un animal y un color.</p>
+  </header>
+  <button type="button" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <form id="form" class="glass" novalidate>
+    <h2>Cuándo naciste?</h2>
+    <div class="row">
+      <label>Día<input id="d" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="15"></label>
+      <label>Mes<select id="m"><option value="">Elige</option></select></label>
+      <label>Año<input id="y" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1995"></label>
+    </div>
+    <p id="err" role="alert"></p>
+    <button type="submit" class="main">Descubrir mi animal</button>
+    <p class="tiny">Tu fecha no sale de tu móvil.</p>
+  </form>
+
+  <section id="result" hidden>
+    <article class="glass">
+      <p class="year"><b id="yname" lang="ko"></b><span id="yrange"></span></p>
+      <div class="tiles">
+        <div class="tile" id="tStem"><b lang="ko"></b><i lang="ko"></i><span></span></div>
+        <div class="tile" id="tAnim"><b lang="ko"></b><i lang="ko"></i><span></span></div>
+      </div>
+      <p id="rStem"></p>
+      <p id="rText"></p>
+      <div id="note" hidden></div>
+      <p class="tiny left">Esta es la lectura de tu año. Un <span lang="ko">사주</span> completo mira también el mes, el día y la hora.</p>
+    </article>
+    <button type="button" id="again">Probar otra fecha</button>
+    <a class="me" href="https://www.instagram.com/coreanoextra/" rel="noopener">@coreanoextra</a>
+  </section>
+</main>
+<div id="bar" hidden><button type="button" id="share" class="main">Compartir en mi historia</button></div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Imagen para tu historia">
+  <div class="in">
+    <img id="pic" alt="Imagen para tu historia">
+    <p id="how"></p>
+    <a id="open" class="main" hidden>Abrir en Chrome</a>
+    <a id="save" class="main" download="mi-animal-coreano.jpg">Guardar imagen</a>
+    <button type="button" id="close">Cerrar</button>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
