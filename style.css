@@ -65,3 +65,4 @@ article p+p{margin-top:12px}
 h3{margin:20px 0 8px;padding-top:18px;border-top:1px solid #E5D5BB;font-size:19px;line-height:1.25;font-weight:800;color:#3A2A7C;text-wrap:balance}
 #reto{padding:13px 15px;border-radius:18px;background:#EFEAFB}
 [lang=ko]{white-space:nowrap}
+.el .star{border-radius:0;box-shadow:none;background:#D9A23A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}

@@ -147,11 +147,12 @@ document.addEventListener('visibilitychange', () => document.hidden ? leave() : 
 
 /* ---------- flow ---------- */
 const view = (v) => { mode = v; document.body.dataset.view = v; $('#form').hidden = v === 'result'; $('#result').hidden = $('#bar').hidden = v !== 'result'; };
-const KT = (s) => s.replace(/사주/g, '<span lang="ko">사주</span>'), AEL = ['madera', 'fuego', 'tierra', 'metal', 'agua'];
+const KT = (s) => s.replace(/사주/g, '<span lang="ko">사주</span>');
 function fill(r) {
   const st = D.stem[r.s], T = $('#title'), s = `Eres ${r.f ? 'una' : 'un'} ${r.es.toLowerCase()}`; T.textContent = s; T.style.fontSize = Math.min(33, (W - 36) / (s.length * .575)) + 'px'; $('#sub').textContent = '';
-  $('#trait').src = `rasgo_${r.name}.webp`; $('#nick').textContent = r.es; const [h, k, p, ch] = D.combo[r.c], an = D.ani[r.a].split('|'), row = (e, b, t) => `<div class="el"><i class="${e}"></i><p><b>${b}</b> ${t}</p></div>`;
-  $('#els').innerHTML = row(st[3], `El ${r.col} representa el elemento ${st[3]}.`, `${st[3] === 'madera' || st[3] === 'tierra' ? 'La' : 'El'} ${st[3]} de tu año es como ${st[2]}. ${st[4]}`) + row(AEL[D.ae[r.a]], an[0], an[1]); $('#rel').textContent = h; $('#rText').innerHTML = KT(D.rel[k]); $('#rStem').textContent = p; $('#reto').innerHTML = `<b>Tu reto:</b> ${ch}`;
+  $('#trait').src = `rasgo_${r.name}.webp`; $('#nick').textContent = r.es; const [k, p, q, ch] = D.combo[r.c], an = ES[r.a].toLowerCase();
+  $('#els').innerHTML = `<div class="el"><i class="${st[3]}"></i><p><b>El ${r.col}</b> es el color del elemento ${D.col[r.s >> 1]}</p></div><div class="el"><i class="star"></i><p><b>${FEM.includes(r.a) ? 'La' : 'El'} ${an}</b> representa en Corea ${D.ani[r.a]}</p></div>`;
+  $('#rel').textContent = k; $('#rText').textContent = p; $('#rStem').textContent = q; $('#reto').innerHTML = `<b>Tu reto:</b> ${ch}`;
   const s0 = D.seollal[r.Y], e = new Date(Date.UTC(r.Y + 1, Math.floor(D.seollal[r.Y + 1] / 100) - 1, D.seollal[r.Y + 1] % 100) - 864e5); $('#yrange').textContent = `Año ${r.f ? 'de la' : 'del'} ${r.es.toLowerCase()}: del ${day(s0, r.Y)} al ${day((e.getUTCMonth() + 1) * 100 + e.getUTCDate(), r.Y + 1)}.`;
   const n = $('#note'); n.hidden = !r.m || r.m > 2; if (!n.hidden) { const S = D.seollal[r.y], md = r.m * 100 + r.d, w = md < S ? `Naciste antes del Año Nuevo coreano, que en ${r.y} fue el ${day(S)}. Por eso tu año es ${r.Y}.` : md === S ? `Naciste justo el día del Año Nuevo coreano de ${r.y}. Por eso tu año es ${r.Y}.` : `Naciste después del Año Nuevo coreano, que en ${r.y} fue el ${day(S)}. Por eso tu año es ${r.Y}.`, o = info(r.saju);
     n.innerHTML = `<p>${w}</p>` + (r.saju !== r.Y ? `<p>Ojo: en el <span lang="ko">사주</span> el año empieza con <span lang="ko">입춘</span>, hacia el 4 de febrero. Ahí cuentas como ${o.es.toLowerCase()}.</p>` : ''); } }
