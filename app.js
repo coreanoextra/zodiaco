@@ -127,17 +127,18 @@ $('#share').onclick = async () => { if (!file) return; const ua = navigator.user
   if (ios && navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === 'AbortError') return; } } sheet(); };
 const shut = () => { $('#sheet').hidden = true; $('#share').focus(); }; $('#close').onclick = shut; $('#sheet').onclick = (e) => { if (e.target === $('#sheet') || e.target.className === 'in') shut(); }; addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) shut(); });
 
-/* ---------- music of the first film: starts with the button, loops without a seam ---------- */
+/* ---------- music of the first film: on by default; where the phone blocks sound, it starts with the first touch ---------- */
 const AC = window.AudioContext || window.webkitAudioContext; let ac, gain, src, tune, muted = false; const LOOP = [5.88, 42.8];
 const getTune = () => tune || (tune = fetch('musica.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { tune = null; }));
 const setVol = (v, s) => { if (gain) { gain.gain.cancelScheduledValues(ac.currentTime); gain.gain.setValueAtTime(gain.gain.value, ac.currentTime); gain.gain.linearRampToValueAtTime(v, ac.currentTime + s); } };
-const icon = () => { const on = !!gain && !muted; $('#snd').setAttribute('aria-pressed', on); $('#snd').setAttribute('aria-label', on ? 'Quitar la música' : 'Poner la música'); };
-async function music() {                                       // call it inside a tap
+const icon = () => { const on = !muted; $('#snd').setAttribute('aria-pressed', on); $('#snd').setAttribute('aria-label', on ? 'Quitar la música' : 'Poner la música'); };
+async function music() {
   if (!AC || src) return; if (!ac) { ac = new AC(); gain = ac.createGain(); gain.gain.value = 0; gain.connect(ac.destination); } ac.resume(); icon();
   const b = await getTune(); if (!b || src) return; const buf = await new Promise((ok, no) => ac.decodeAudioData(b.slice(0), ok, no)).catch(() => null); if (!buf || src) return;
   src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = LOOP[0]; src.loopEnd = LOOP[1]; src.connect(gain); src.start(); setVol(muted ? 0 : .6, 1.2); }
-$('#snd').onclick = () => { if (!gain) { muted = false; music(); return; } muted = !muted; if (!muted) ac.resume(); setVol(muted ? 0 : .6, .35); icon(); };
-document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); }); addEventListener('pointerdown', getTune, {once: true, passive: true}); icon();
+$('#snd').onclick = () => { if (!AC) return; if (!ac || ac.state !== 'running') { muted = false; music(); ac.resume(); setVol(.6, .35); icon(); return; } muted = !muted; setVol(muted ? 0 : .6, .35); icon(); };
+const wake = (e) => { if (muted || e.target.closest?.('#snd')) return; music(); if (ac && ac.state !== 'running') ac.resume(); }; for (const n of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(n, wake, {passive: true});
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); }); icon(); music();
 
 /* ---------- flow ---------- */
 const view = (v) => { mode = v; document.body.dataset.view = v; $('#form').hidden = v === 'result'; $('#result').hidden = $('#bar').hidden = v !== 'result'; };
@@ -156,7 +157,7 @@ const H1 = $('#title').innerHTML, H2 = $('#sub').innerHTML;
 const home = () => { res = null; me = null; view('form'); $('#title').innerHTML = H1; $('#title').style.fontSize = ''; $('#sub').innerHTML = H2; t0 = performance.now(); scrollTo({top: 0}); history.replaceState(null, '', location.pathname); };
 $('#again').onclick = home; MES.forEach((m, i) => $('#m').add(new Option(m, i + 1)));
 for (const id of ['#d', '#y']) $(id).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, ''); $('#err').textContent = ''; }); $('#m').onchange = () => { $('#err').textContent = ''; if (!$('#y').value) $('#y').focus(); };
-$('#form').onsubmit = (e) => { e.preventDefault(); const [d, m, y] = ['#d', '#m', '#y'].map((s) => +$(s).value), w = check(y, m, d); $('#err').textContent = w; if (!w) { music(); go(reading(y, m, d)); } };
+$('#form').onsubmit = (e) => { e.preventDefault(); const [d, m, y] = ['#d', '#m', '#y'].map((s) => +$(s).value), w = check(y, m, d); $('#err').textContent = w; if (!w) { go(reading(y, m, d)); } };
 addEventListener('resize', size); size(); requestAnimationFrame(draw);
 Promise.all(['maestro', 'bola', 'nube'].map((x) => pic(x + '.webp'))).then((a) => { art = a; }).catch(() => {}); pic('palacio.webp').catch(() => {});
 const q = +new URLSearchParams(location.search).get('r'); if (q >= 1919 && q <= 2027 && D.seollal[q + 1]) go(info(q));   // opened from the app's browser: same result, only the animal year travels
