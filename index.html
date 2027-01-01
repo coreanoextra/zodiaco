@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.png">
 <link rel="preload" href="montserrat.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="intro.mp3" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body data-view="form">
 <main id="app">
@@ -38,6 +38,7 @@
   </form>
 
   <section id="result" hidden>
+    <img id="maga" src="maga.webp" alt="" width="523" height="620">
     <article class="glass">
       <img id="trait" alt="" width="200" height="150">
       <h2 id="nick"></h2>
@@ -54,7 +55,7 @@
     <a class="me" href="https://www.instagram.com/coreanoextra/" rel="noopener">@coreanoextra</a>
   </section>
 </main>
-<div id="bar" hidden><button type="button" id="share" class="main">Guardar imagen</button><p>Compártela en tu historia de Instagram.</p></div>
+<div id="bar" hidden><div class="two"><button type="button" id="share" class="main">Guardar carta</button><button type="button" id="share2" class="main">Guardar lectura</button></div><p>Compártelas en tu historia de Instagram.</p></div>
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Imagen para tu historia">
   <div class="in">
     <img id="pic" alt="Imagen para tu historia">
@@ -64,7 +65,7 @@
     <button type="button" id="close">Cerrar</button>
   </div>
 </div>
-<script src="data.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
