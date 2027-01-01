@@ -128,17 +128,22 @@ $('#share').onclick = async () => { if (!file) return; const ua = navigator.user
 const shut = () => { $('#sheet').hidden = true; $('#share').focus(); }; $('#close').onclick = shut; $('#sheet').onclick = (e) => { if (e.target === $('#sheet') || e.target.className === 'in') shut(); }; addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) shut(); });
 
 /* ---------- music of the first film: on by default; where the phone blocks sound, it starts with the first touch ---------- */
-const AC = window.AudioContext || window.webkitAudioContext; let ac, gain, src, tune, muted = false; const LOOP = [5.88, 42.8];
-const getTune = () => tune || (tune = fetch('musica.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { tune = null; }));
-const setVol = (v, s) => { if (gain) { gain.gain.cancelScheduledValues(ac.currentTime); gain.gain.setValueAtTime(gain.gain.value, ac.currentTime); gain.gain.linearRampToValueAtTime(v, ac.currentTime + s); } };
+const AC = window.AudioContext || window.webkitAudioContext; let ac, gain, src, head, started = false, muted = false, nap0 = 0; const LOOP = [5.88, 42.8], IN = 7.5068, VOL = .6;   // IN: where intro.mp3 begins inside musica.mp3
+const bytes = (f) => fetch(f).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }), sound = (b) => new Promise((ok, no) => ac.decodeAudioData(b, ok, no));
+const setVol = (v, s) => { if (!gain) return; const g1 = gain.gain, n = ac.currentTime; g1.cancelScheduledValues(n); g1.setValueAtTime(g1.value, n); g1.linearRampToValueAtTime(v, n + s); };
 const icon = () => { const on = !muted; $('#snd').setAttribute('aria-pressed', on); $('#snd').setAttribute('aria-label', on ? 'Quitar la música' : 'Poner la música'); };
-async function music() {
-  if (!AC || src) return; if (!ac) { ac = new AC(); gain = ac.createGain(); gain.gain.value = 0; gain.connect(ac.destination); } ac.resume(); icon();
-  const b = await getTune(); if (!b || src) return; const buf = await new Promise((ok, no) => ac.decodeAudioData(b.slice(0), ok, no)).catch(() => null); if (!buf || src) return;
-  src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = LOOP[0]; src.loopEnd = LOOP[1]; src.connect(gain); src.start(); setVol(muted ? 0 : .6, 1.2); }
-$('#snd').onclick = () => { if (!AC) return; if (!ac || ac.state !== 'running') { muted = false; music(); ac.resume(); setVol(.6, .35); icon(); return; } muted = !muted; setVol(muted ? 0 : .6, .35); icon(); };
-const wake = (e) => { if (muted || e.target.closest?.('#snd')) return; music(); if (ac && ac.state !== 'running') ac.resume(); }; for (const n of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(n, wake, {passive: true});
-document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); }); icon(); music();
+const play = (buf, when, at, v0) => { const s = ac.createBufferSource(), k = ac.createGain(); s.buffer = buf; k.gain.value = v0; s.connect(k); k.connect(gain); s.start(when, at); return {s, k, when}; };
+async function music() {                                       // 8 small seconds play at once, the whole tune takes over underneath
+  if (!AC || started) return; started = true; ac = new AC(); gain = ac.createGain(); gain.gain.value = muted ? 0 : VOL; gain.connect(ac.destination); ac.resume();
+  const full = bytes('musica.mp3').then(sound).catch(() => null); try { const b = await bytes('intro.mp3').then(sound); head = play(b, ac.currentTime + .02, 0, 1); } catch (e) {}
+  const b = await full; if (!b) return; const n = ac.currentTime + .05, el = head ? n - head.when : 0, over = el > 7.9; src = play(b, n, IN + Math.max(0, el) % (LOOP[1] - IN), 0); src.s.loop = true; src.s.loopStart = LOOP[0]; src.s.loopEnd = LOOP[1];
+  src.k.gain.setValueAtTime(0, n); src.k.gain.linearRampToValueAtTime(1, n + (over ? .3 : .03)); if (head) { head.k.gain.setValueAtTime(1, n); head.k.gain.linearRampToValueAtTime(0, n + .03); head.s.stop(n + .1); } }
+const wakeUp = () => { clearTimeout(nap0); if (!ac || document.hidden) return; if (ac.state !== 'running') ac.resume(); };
+$('#snd').onclick = () => { if (!AC) return; if (!ac || ac.state !== 'running') { muted = false; music(); wakeUp(); } else muted = !muted; setVol(muted ? 0 : VOL, .25); icon(); };
+const wake = (e) => { if (muted || e.target.closest?.('#snd')) return; music(); if (ac.state !== 'running') { wakeUp(); setVol(VOL, .05); } }; for (const n of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(n, wake, {passive: true});
+/* leaving: down to silence first, then stop (stopping in the middle of a note rings) */
+const leave = () => { if (!ac) return; clearTimeout(nap0); setVol(0, .04); nap0 = setTimeout(() => ac.suspend(), 140); }, come = () => { if (document.hidden) return; if (!muted) music(); if (!ac) return; wakeUp(); if (!muted) setVol(VOL, .5); };
+document.addEventListener('visibilitychange', () => document.hidden ? leave() : come()); addEventListener('pagehide', leave); addEventListener('pageshow', (e) => { if (e.persisted) come(); }); icon(); if (!document.hidden) music();
 
 /* ---------- flow ---------- */
 const view = (v) => { mode = v; document.body.dataset.view = v; $('#form').hidden = v === 'result'; $('#result').hidden = $('#bar').hidden = v !== 'result'; };
