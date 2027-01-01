@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s), D = window.D;
 const AN = ['mouse', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig'];
 const ES = ['Rata', 'Buey', 'Tigre', 'Conejo', 'Dragón', 'Serpiente', 'Caballo', 'Oveja', 'Mono', 'Gallo', 'Perro', 'Cerdo'], FEM = [0, 5, 7];
 const KO = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
-const BR = ['자子', '축丑', '인寅', '묘卯', '진辰', '사巳', '오午', '미未', '신申', '유酉', '술戌', '해亥'];
+const NICK = ['astuta', 'trabajador', 'valiente', 'prudente', 'poderoso', 'misteriosa', 'impulsivo', 'amable', 'ingenioso', 'meticuloso', 'leal', 'bonachón'];
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const COLS = ['azul', 'rojo', 'amarillo', 'blanco', 'negro'];              // stems in pairs: wood, fire, earth, metal, water
 const CK = {azul: '푸른', rojo: '붉은', amarillo: '노란', blanco: '흰', negro: '검은'};
@@ -13,7 +13,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- which year: 설날 decides, 입춘 only for the 사주 note ---------- */
 const info = (Y) => { const c = (Y - 4) % 60, a = c % 12, s = c % 10, col = COLS[s >> 1], f = FEM.includes(a);
-  return {Y, c, a, s, col, name: AN[a], es: `${ES[a]} ${f ? col.replace(/o$/, 'a') : col}`, ko: `${CK[col]} ${KO[a]}띠`}; };
+  return {Y, c, a, s, col, name: AN[a], f, es: `${ES[a]} ${f ? col.replace(/o$/, 'a') : col}`, ko: `${CK[col]} ${KO[a]}띠`}; };
 const reading = (y, m, d) => { const md = m * 100 + d, r = info(md < D.seollal[y] ? y - 1 : y); return {...r, y, m, d, saju: md === D.ipchun[y] ? r.Y : md < D.ipchun[y] ? y - 1 : y}; };
 const day = (md, Y) => `${md % 100} de ${MES[Math.floor(md / 100) - 1]}${Y ? ' de ' + Y : ''}`;
 const check = (y, m, d) => {
@@ -64,31 +64,59 @@ function cushion(g, x, y, w, col) { const c = CUSH[col] || ['#F3E6CF', '#E8D5B5'
 /** height that fits the picture into (w, h); the dragon is wide */
 const fit = (n, w, h) => Math.min(h * (SIZE[n] / 1.12) ** .45, D.rig[n].h * w / D.rig[n].w);
 
-/* ---------- stage ---------- */
-const cv = $('#stage'), g = cv.getContext('2d'); const PAD = 80; let W = 0, HH = 0, mode = 'form', t0 = performance.now(), pets = [], me = null, me0 = 0, hops = [], waves = [], sil = [], res = null;
-const size = () => { const q = Math.min(3, devicePixelRatio || 1); W = cv.clientWidth; HH = cv.clientHeight; cv.width = W * q; cv.height = HH * q; g.setTransform(q, 0, 0, q, 0, 0); g.imageSmoothingQuality = 'high'; };
-const SPIN = calm ? .3 : 2.3, step = (u) => Math.floor(17 * (1 - (1 - u) ** 2.4));    // silhouettes slow down
+/* ---------- the tarot cards of film 2: navy and gold ---------- */
+const GOLD = '#E2B655', GOLD2 = '#F7DE95', CREAM = '#FFF3D2', KF = (w, s) => `${w} ${s}px "Apple SD Gothic Neo", "Noto Sans KR", Mont, sans-serif`;
+const WIN = {blanco: ['#C9D6F4', '#8F9ED2', '#F4EDE2', '#3B2417'], negro: ['#FFF6DC', '#E9C98A', '#494345', '#FFFFFF'], azul: ['#FFF9E8', '#F6D9A8', '#426A9C', '#FFFFFF'], rojo: ['#FFF9E8', '#F8DDA6', '#AE4234', '#FFFFFF'], amarillo: ['#F4EEFF', '#BBA9EA', '#EEBB58', '#3B2417']};
+const rr = (c, x, y, w, h, r) => { const [a, b] = Array.isArray(r) ? r : [r, r]; c.beginPath(); c.moveTo(x + a, y); c.arcTo(x + w, y, x + w, y + h, a); c.arcTo(x + w, y + h, x, y + h, b); c.arcTo(x, y + h, x, y, b); c.arcTo(x, y, x + w, y, a); c.closePath(); };
+const spark = (c, x, y, s, o = 1, f = GOLD2) => { if (o <= 0) return; c.save(); c.globalAlpha *= o; c.translate(x, y); c.scale(s / 20, s / 20); c.fillStyle = f; c.beginPath(); c.moveTo(0, -10); c.quadraticCurveTo(1, -1, 10, 0); c.quadraticCurveTo(1, 1, 0, 10); c.quadraticCurveTo(-1, 1, -10, 0); c.quadraticCurveTo(-1, -1, 0, -10); c.fill(); c.restore(); };
+const sheetOf = (k, fn) => { const o = document.createElement('canvas'); o.width = 400 * k; o.height = 600 * k; const c = o.getContext('2d'); c.scale(k, k); const l = c.createLinearGradient(0, 0, 220, 600); l.addColorStop(0, '#3A2A7C'); l.addColorStop(.7, '#1B1446'); c.fillStyle = l; rr(c, 0, 0, 400, 600, 34); c.fill();
+  c.strokeStyle = GOLD; c.lineWidth = 7; rr(c, 4, 4, 392, 592, 31); c.stroke(); c.lineWidth = 2; c.globalAlpha = .6; rr(c, 15, 15, 370, 570, 22); c.stroke(); c.globalAlpha = 1; fn(c); return o; };
+const back = sheetOf(1, (c) => { c.translate(200, 300); c.strokeStyle = c.fillStyle = GOLD; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 104, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 72, 0, 7); c.fill(); c.fillStyle = '#2A1F5C'; c.beginPath(); c.arc(28, -16, 60, 0, 7); c.fill(); c.lineWidth = 6; c.lineCap = 'round';
+  for (let k = 0; k < 16; k++) { const A = k * Math.PI / 8, b = k % 2 ? 138 : 160; c.beginPath(); c.moveTo(118 * Math.cos(A), 118 * Math.sin(A)); c.lineTo(b * Math.cos(A), b * Math.sin(A)); c.stroke(); } for (const [x, y] of [[-140, -235], [140, -235], [-140, 235], [140, 235]]) spark(c, x, y, 40); });
+/** everything of the face that does not move, 400 × 600 */
+const face = (r) => sheetOf(2.4, (c) => { const [a, b, deep, ink] = WIN[r.col]; c.save(); rr(c, 42, 40, 316, 392, [158, 16]); c.clip(); let l = c.createRadialGradient(200, 270, 0, 200, 270, 250); l.addColorStop(0, a); l.addColorStop(1, b); c.fillStyle = l; c.fillRect(0, 0, 400, 460); c.fillStyle = '#FFFFFF';
+  for (let k = 0; k < 18; k++) { c.globalAlpha = .34; c.beginPath(); c.moveTo(200, 270); c.arc(200, 270, 400, k * Math.PI / 9, k * Math.PI / 9 + .17); c.fill(); } c.restore(); c.strokeStyle = GOLD; c.lineWidth = 5; rr(c, 42, 40, 316, 392, [158, 16]); c.stroke(); for (const x of [46, 354]) spark(c, x, 54, 34);
+  c.textAlign = 'center'; c.fillStyle = GOLD2; c.font = KF(800, 43); c.fillText(r.ko, 200, 488); rr(c, 36, 510, 328, 58, 15); c.fillStyle = deep; c.fill(); c.lineWidth = 2.5; c.stroke(); c.fillStyle = ink; c.font = F(800, 32); c.fillText(NICK[r.a], 200, 550); });
+function inCard(c, P, t, o) { cushion(c, 200, 382, 232, P.c); const h = fit(P.n, 300, 286), R = D.rig[P.n], cx = (R.head.x + R.head.w * R.head.s / 2 - R.w / 2) * h / R.h; pet(c, P, P.n === 'dragon' ? 200 + cx : 200, 378, h, t, o); }
+
+/* ---------- stage: the hanbok chibi reads, one card flies out and turns over ---------- */
+const F = (w, s) => `${w} ${s}px Mont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+const cv = $('#stage'), g = cv.getContext('2d'); let W = 0, S = 0, mode = 'form', t0 = performance.now(), last = 0, me = null, front = null, me0 = 0, hops = [], waves = [], res = null, art = null, look = 0, lit = 0;
+const size = () => { const q = Math.min(2.5, devicePixelRatio || 1); W = cv.clientWidth; S = cv.clientHeight; cv.width = W * q; cv.height = S * q; g.setTransform(q, 0, 0, q, 0, 0); g.imageSmoothingQuality = 'high'; };
+const SPIN = calm ? .4 : 3.15, FULL = 3.15, mix = (a, b, u) => a + (b - a) * u, filled = () => ['#d', '#m', '#y'].reduce((n, s) => n + (s === '#y' ? $(s).value.length === 4 : !!$(s).value), 0);
+const STARS = Array.from({length: 70}, (_, i) => [rnd(i + 3), .012 + .32 * rnd(i + 41), 4 + 7 * rnd(i + 77), 6 * rnd(i + 9)]).filter(([a, b]) => Math.abs(a - .5) > (b < .2 ? .44 : .36) || b < .035).slice(0, 18);   // never behind words
+const cardAt = (c, x, y, h, rot = 0, sx = 1, o = 1) => { if (o <= 0) return; c.save(); c.globalAlpha *= o; c.translate(x, y); c.rotate(rot); c.scale(sx * h / 600, h / 600); c.shadowColor = 'rgba(8,4,34,.55)'; c.shadowBlur = h * .05; c.shadowOffsetY = h * .03; c.drawImage(back, -200, -300); c.restore(); };
+const glow = (x, y, r, c, o) => { if (o <= 0) return; const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, `rgba(${c},${o})`); l.addColorStop(1, `rgba(${c},0)`); g.fillStyle = l; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+function reader(t, x, base, h, o) {                            // chibi, crystal ball, cloud
+  if (!art || o <= 0) return; const [man, orb, cloud] = art, f = Math.round(look), w = h * 272 / 488, bob = calm ? 0 : 3 * Math.sin(t * 1.3), br = calm ? 0 : Math.sin(t * 2.1) * .005, y = base + bob; g.save(); g.globalAlpha = o; const d = h * .31, oy = y - d * .62; glow(x, oy, d * (1.3 + 1.3 * lit), '206,160,255', .35 + .5 * lit);
+  g.save(); g.translate(x, y); g.scale(1 - br * .5, 1 + br); g.drawImage(man, f % 7 * 272, Math.floor(f / 7) * 488, 272, 488, -w / 2, -h, w, h); g.restore();
+  const cw = h * .98, ch = cw * 258 / 730; g.drawImage(cloud, x - cw / 2, y - ch * .5, cw, ch); glow(x, oy, d * .85, '214,170,255', .25 + .3 * lit); g.drawImage(orb, x - d / 2, oy - d * .5, d, d * 314 / 333); glow(x, oy, d * .62, '255,236,190', .75 * lit * (.85 + .15 * Math.sin(t * 5)));
+  if (!calm) for (let i = 0; i < 5; i++) { const u = (t * .32 + i / 5) % 1; spark(g, x + Math.sin(i * 2.3 + u * 3) * d * (.35 + .35 * u), oy - d * .25 - u * d * .6, 5 + 6 * (i % 2), Math.sin(Math.PI * u) * lit); } g.restore(); }
 function draw(now) {
-  const t = (now - t0) / 1000; g.clearRect(0, 0, W, HH); const q = HH - PAD, base = PAD + q * .845, big = Math.min(q * .82, 300), cw = big * .96;
-  if (mode === 'form') pets.forEach((p, i) => { const s = [.235, .5, .765][i], m = i === 1 ? 1 : .82, h = fit(p.n, W * .4, big * .84) * m; pet(g, p, W * s, base + (i === 1 ? 6 : -10), h, calm ? 0 : t, {hops: [2 + i * 1.3, 9 + i * 1.3, 16 + i * 1.3], still: calm}); });
-  if (mode === 'spin') { cushion(g, W / 2, base, cw); const u = cl(t / SPIN), i = sil[step(u) % 12]; if (i) { const h = big * .8 * (1 - .04 * Math.sin(u * 60) * (1 - u)), w = h * i.width / i.height, k = Math.min(1, W * .8 / w); g.drawImage(i, W / 2 - w * k / 2, base - h * k, w * k, h * k); } }
-  if (mode === 'result' && me) { const d = (now - me0) / 1000, a = up(d, 0, .5), l = g.createRadialGradient(W / 2, base - big * .42, 0, W / 2, base - big * .42, big * .8); l.addColorStop(0, `rgba(255,240,190,${.75 * a})`); l.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = l; g.fillRect(0, 0, W, HH);
-    cushion(g, W / 2, base, cw, me.c); const h = fit(me.n, W * .84, big), R = D.rig[me.n], cx = (R.head.x + R.head.w * R.head.s / 2 - R.w / 2) * h / R.h, mx = me.n === 'dragon' ? W / 2 + cx : W / 2; g.save(); const s = calm ? 1 : .86 + .14 * a + .05 * damp(d - .1, 6, 13) * cl(d / .1); g.translate(W / 2, base); g.scale(s, s); g.translate(-W / 2, -base); pet(g, me, mx, base - cw * .01, h, calm ? 0 : d, {hops, waves, still: calm}); g.restore(); }
+  const t = (now - t0) / 1000, dt = Math.min(.1, (now - last) / 1000); last = now; g.clearRect(0, 0, W, S);
+  const hf = Math.max(136, .235 * S), sf = .385 * S, base = hf + sf * .9, h = Math.min(sf * .9, 330), x = W / 2, hr = Math.max(84, .13 * S), gr = .57 * S, H = Math.min(gr * .97, (W - 96) * 1.5), cy = hr + gr / 2, n = mode === 'form' ? filled() : 3, k = 1 - Math.exp(-dt * 5);
+  look += ((mode === 'spin' ? 19 : n === 3 ? 13 : n * 4) - look) * k; lit += ((mode === 'spin' ? 1 : n * .25) - lit) * k; const ss = now / 1000;
+  for (const [a, b, s, p] of STARS) spark(g, a * W, b * S, s, calm ? .6 : .25 + .6 * Math.abs(Math.sin(ss * .7 + p)), CREAM);
+  if (mode !== 'result') { const T = mode === 'spin' ? t * FULL / SPIN : 0, u = up(T, 0, .6), e = ease(T / 2.2), v = up(T, 2.25, 3.05), c0 = h * .34, L = [];
+    for (let i = 0; i < 6; i++) { const sd = i < 3 ? -1 : 1, j = i % 3, a = Math.PI / 2 + (i - 2) * Math.PI / 3 - (1 - e) * Math.PI * 4, s = Math.sin(a), fl = calm ? 0 : Math.sin(ss * 1.2 + i * 1.7);
+      L.push([i, s, mix(x + sd * W * [.3, .39, .31][j], x + Math.cos(a) * W * .37, u), mix(base - h * [.85, .5, .15][j] + 4 * fl, base - h * .48 + s * h * .2, u), c0 * mix([.92, 1, .9][j], .82 + .28 * s, u), mix(sd * [.2, .1, -.12][j] + .03 * fl, 0, u)]); }
+    const put1 = ([i, , X, Y, Z, R]) => i === 2 ? cardAt(g, mix(X, x, v), mix(Y, cy, v), mix(Z, H, v), R) : cardAt(g, X, Y, Z, R, 1, 1 - up(T, 2.2, 2.7)); L.sort((a, b) => a[1] - b[1]);
+    if (mode === 'form') L.forEach(put1); else L.filter((c) => c[1] < 0 && c[0] !== 2).forEach(put1); reader(ss, x, base, h, 1 - up(T, 2.35, 3)); if (mode === 'spin') { const fr = L.filter((c) => c[1] >= 0 || c[0] === 2); glow(x, mix(base - h * .3, cy, v), H * .75 * v, '247,222,149', .5 * v); fr.forEach(put1); } }
+  if (mode === 'result' && me) { const d = (now - me0) / 1000, f = calm ? 1 : up(d, .1, .75), sx = Math.max(.015, Math.abs(Math.cos(Math.PI * f))), lift = Math.sin(Math.PI * f); glow(x, cy, H * .75, '247,222,149', .5 + .15 * lift);
+    if (f < .5) cardAt(g, x, cy, H * (1 + .04 * lift), 0, sx); else { const z = H * (1 + .04 * lift) / 600; g.save(); g.translate(x, cy); g.scale(sx * z, z); g.translate(-200, -300); g.save(); g.shadowColor = 'rgba(8,4,34,.55)'; g.shadowBlur = 20; g.shadowOffsetY = 10; g.drawImage(front, 0, 0, 400, 600); g.restore(); inCard(g, me, calm ? 0 : d, {hops, waves, still: calm}); g.restore(); }
+    if (!calm && d > .6 && d < 2.4) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + .2, q = cl((d - .6 - .03 * (i % 4)) / 1.5), R = H * (.3 + .3 * (1 - (1 - q) ** 3)); spark(g, x + Math.cos(a) * R * .8, cy + Math.sin(a) * R, 9 + 7 * (i % 3), Math.sin(Math.PI * q) * .9); } }
   if (!document.hidden) requestAnimationFrame(draw); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
-cv.addEventListener('click', () => { if (mode !== 'result' || !me) return; const d = (performance.now() - me0) / 1000; if (d - (hops.at(-1) ?? -9) < 1) return; hops.push(d + .22); if (hops.length % 2 === 0) waves.push(d + .9); });
+cv.addEventListener('click', () => { if (mode !== 'result' || !me) return; const d = (performance.now() - me0) / 1000; if (d < 1 || d - (hops.at(-1) ?? -9) < 1) return; hops.push(d + .22); if (hops.length % 2 === 0) waves.push(d + .9); });
 
 /* ---------- picture for the story, 1080 × 1920 ---------- */
-const F = (w, s) => `${w} ${s}px Mont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
 const wrap = (c, s, w) => { const o = []; let l = ''; for (const x of s.split(' ')) { const n = l ? l + ' ' + x : x; if (c.measureText(n).width > w && l) { o.push(l); l = x; } else l = n; } o.push(l); return o; };
-async function story(r, P) {
-  const bg = await pic('campo.webp'); await Promise.all([document.fonts.load(F(800, 90), 'aé'), document.fonts.load(F(600, 40), 'aé')]);
-  const k = document.createElement('canvas'), c = k.getContext('2d'); k.width = 1080; k.height = 1920; c.imageSmoothingQuality = 'high'; c.fillStyle = '#FEF1DD'; c.fillRect(0, 0, 1080, 1920); const bw = 1920 * bg.width / bg.height; c.drawImage(bg, (1080 - bw) / 2, 0, bw, 1920);
-  c.textAlign = 'center'; c.fillStyle = '#7A5F4C'; c.font = F(700, 46); c.fillText('En Corea soy', 540, 318); c.fillStyle = '#3B2417'; let s = 118; do { c.font = F(800, s); s -= 2; } while (c.measureText(r.es).width > 900); c.fillText(r.es, 540, 438); c.font = F(700, 58); c.fillText(r.ko, 540, 526);
-  const base = 1124, l = c.createRadialGradient(540, 870, 0, 540, 870, 480); l.addColorStop(0, 'rgba(255,240,190,.7)'); l.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = l; c.fillRect(0, 400, 1080, 900); cushion(c, 540, base, 560, r.col);
-  const h = fit(P.n, 840, 560), R = D.rig[P.n], cx = (R.head.x + R.head.w * R.head.s / 2 - R.w / 2) * h / R.h; pet(c, P, P.n === 'dragon' ? 540 + cx : 540, base - 6, h, 0, {still: true});
-  c.font = F(600, 39); const L = wrap(c, D.text[r.c], 800), bh = L.length * 56 + 72, by = 1262; c.save(); c.shadowColor = 'rgba(70,42,16,.25)'; c.shadowBlur = 40; c.shadowOffsetY = 14; c.fillStyle = 'rgba(255,252,245,.92)'; c.beginPath(); if (c.roundRect) c.roundRect(96, by, 888, bh, 46); else c.rect(96, by, 888, bh); c.fill(); c.restore();
-  c.fillStyle = '#3B2417'; L.forEach((x, i) => c.fillText(x, 540, by + 76 + i * 56)); c.font = F(700, 30); c.globalAlpha = .8; c.fillText('@coreanoextra', 540, by + bh + 56); c.globalAlpha = 1;
+async function story(r, P, fr) {
+  const bg = await pic('palacio.webp'); await Promise.all([document.fonts.load(F(800, 90), 'aé'), document.fonts.load(F(600, 40), 'aé')]);
+  const k = document.createElement('canvas'), c = k.getContext('2d'); k.width = 1080; k.height = 1920; c.imageSmoothingQuality = 'high'; const bh = 1920 * 1.16, bw = bh * bg.width / bg.height; c.drawImage(bg, 540 - bw * .514, 0, bw, bh);
+  STARS.forEach(([a, b, s]) => spark(c, a * 1080, b * 1920, s * 2.4, .7, CREAM)); c.textAlign = 'center'; c.fillStyle = GOLD2; c.font = F(700, 44); c.fillText('En Corea soy', 540, 290); c.fillStyle = '#FFFBEF'; let s = 108; do { c.font = F(800, s); s -= 2; } while (c.measureText(r.es).width > 900); c.fillText(r.es, 540, 398);
+  const H = 780, z = H / 600; const l = c.createRadialGradient(540, 836, 0, 540, 836, 640); l.addColorStop(0, 'rgba(247,222,149,.55)'); l.addColorStop(1, 'rgba(247,222,149,0)'); c.fillStyle = l; c.fillRect(0, 200, 1080, 1300); c.save(); c.translate(540 - 200 * z, 446); c.scale(z, z); c.save(); c.shadowColor = 'rgba(8,4,34,.55)'; c.shadowBlur = 44; c.shadowOffsetY = 20; c.drawImage(fr, 0, 0, 400, 600); c.restore(); inCard(c, P, 0, {still: true}); c.restore();
+  c.font = F(600, 37); const L = wrap(c, D.text[r.c], 800), hh = L.length * 52 + 62, by = 1262; c.fillStyle = 'rgba(27,20,70,.86)'; rr(c, 92, by, 896, hh, 40); c.fill(); c.strokeStyle = GOLD; c.lineWidth = 3; c.stroke(); c.fillStyle = CREAM; L.forEach((x, i) => c.fillText(x, 540, by + 68 + i * 52)); c.font = F(700, 29); c.globalAlpha = .9; c.fillText('@coreanoextra', 540, by + hh + 52); c.globalAlpha = 1;
   return new Promise((ok, no) => k.toBlob((b) => b ? ok(new File([b], 'mi-animal-coreano.jpg', {type: 'image/jpeg'})) : no(new Error('blob')), 'image/jpeg', .92)); }
 let file = null, url = '';
 const sheet = () => { if (!file) return; const ua = navigator.userAgent, app = /Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(ua), andr = /Android/i.test(ua); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); $('#pic').src = url; $('#save').href = url; $('#save').hidden = app; $('#open').hidden = !(app && andr);
@@ -113,24 +141,22 @@ document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? 
 
 /* ---------- flow ---------- */
 const view = (v) => { mode = v; document.body.dataset.view = v; $('#form').hidden = v === 'result'; $('#result').hidden = $('#bar').hidden = v !== 'result'; };
-const KT = (s) => s.replace(/사주/g, '<span lang="ko">사주</span>');
+const KT = (s) => s.replace(/사주/g, '<span lang="ko">사주</span>'), ELE = {madera: 'la madera', fuego: 'el fuego', tierra: 'la tierra', metal: 'el metal', agua: 'el agua'};
 function fill(r) {
-  const st = D.stem[r.s], p = PAL[r.col], css = document.documentElement.style; ['--hi', '--mid', '--lo', '--txt'].forEach((n, i) => css.setProperty(n, p[i]));
-  $('#title').textContent = r.es; $('#sub').innerHTML = `<span class="ko" lang="ko">${r.ko}</span>`; const b = BR[r.a]; $('#yname').textContent = `${st[0]}${b[0]}년`;
-  const s0 = D.seollal[r.Y], e = new Date(Date.UTC(r.Y + 1, Math.floor(D.seollal[r.Y + 1] / 100) - 1, D.seollal[r.Y + 1] % 100) - 864e5); $('#yrange').innerHTML = `Del ${day(s0, r.Y)}<br>al ${day((e.getUTCMonth() + 1) * 100 + e.getUTCDate(), r.Y + 1)}`;
-  const A = $('#tStem').children, Z = $('#tAnim').children; A[0].textContent = st[0]; A[1].textContent = st[1]; A[2].textContent = `${st[3][0].toUpperCase()}${st[3].slice(1)}, ${r.col}`; Z[0].textContent = b[0]; Z[1].textContent = b[1]; Z[2].textContent = ES[r.a];
-  $('#rStem').innerHTML = `<b><span lang="ko">${st[0]}</span> es ${st[2]}.</b> ${st[4]}`; $('#rText').innerHTML = KT(D.text[r.c]);
+  const st = D.stem[r.s], T = $('#title'), s = `Eres ${r.f ? 'una' : 'un'} ${r.es.toLowerCase()}`; T.textContent = s; T.style.fontSize = Math.min(33, (W - 36) / (s.length * .575)) + 'px'; $('#sub').textContent = '';
+  $('#trait').src = `rasgo_${r.name}.webp`; $('#nick').textContent = `${ES[r.a]} ${NICK[r.a]}`; $('#rText').innerHTML = KT(D.text[r.c]); $('#rStem').innerHTML = `<b>Tu elemento es ${ELE[st[3]]}, como ${st[2]}.</b> Por eso tu color es el ${r.col}. ${st[4]}`;
+  const s0 = D.seollal[r.Y], e = new Date(Date.UTC(r.Y + 1, Math.floor(D.seollal[r.Y + 1] / 100) - 1, D.seollal[r.Y + 1] % 100) - 864e5); $('#yrange').textContent = `Año ${r.f ? 'de la' : 'del'} ${r.es.toLowerCase()}: del ${day(s0, r.Y)} al ${day((e.getUTCMonth() + 1) * 100 + e.getUTCDate(), r.Y + 1)}.`;
   const n = $('#note'); n.hidden = !r.m || r.m > 2; if (!n.hidden) { const S = D.seollal[r.y], md = r.m * 100 + r.d, w = md < S ? `Naciste antes del Año Nuevo coreano, que en ${r.y} fue el ${day(S)}. Por eso tu año es ${r.Y}.` : md === S ? `Naciste justo el día del Año Nuevo coreano de ${r.y}. Por eso tu año es ${r.Y}.` : `Naciste después del Año Nuevo coreano, que en ${r.y} fue el ${day(S)}. Por eso tu año es ${r.Y}.`, o = info(r.saju);
     n.innerHTML = `<p>${w}</p>` + (r.saju !== r.Y ? `<p>Ojo: en el <span lang="ko">사주</span> el año empieza con <span lang="ko">입춘</span>, hacia el 4 de febrero. Ahí cuentas como ${o.es.toLowerCase()}.</p>` : ''); } }
 async function go(r) {
-  document.activeElement?.blur(); res = r; file = null; $('#share').disabled = true; view('spin'); $('#title').textContent = 'Tu animal es…'; $('#sub').textContent = ''; scrollTo({top: 0}); t0 = performance.now(); hops = [.3]; waves = [1.1];
-  try { const [P] = await Promise.all([loadPet(r.name, r.col), Promise.all(AN.map(async (n, i) => { sil[i] = await pic(`sil_${n}.webp`); })), new Promise((k) => setTimeout(k, SPIN * 1000 + 150))]); if (res !== r) return; fill(r); me = P; me0 = performance.now(); view('result'); file = await story(r, P); $('#share').disabled = false; }
+  document.activeElement?.blur(); res = r; file = null; $('#share').disabled = true; view('spin'); $('#title').textContent = 'Leyendo tu año…'; $('#sub').textContent = ''; scrollTo({top: 0}); t0 = performance.now(); hops = [1.1]; waves = [2];
+  try { const [P] = await Promise.all([loadPet(r.name, r.col), pic(`rasgo_${r.name}.webp`), document.fonts.load(F(800, 32), 'aé').catch(() => {}), new Promise((k) => setTimeout(k, SPIN * 1000))]); if (res !== r) return; front = face(r); fill(r); me = P; me0 = performance.now(); view('result'); const f = await story(r, P, front); if (res !== r) return; file = f; $('#share').disabled = false; }
   catch (e) { if (res === r) { home(); $('#err').textContent = 'No se ha podido cargar. Comprueba tu conexión.'; } } }
 const H1 = $('#title').innerHTML, H2 = $('#sub').innerHTML;
-const home = () => { res = null; me = null; view('form'); $('#title').innerHTML = H1; $('#sub').innerHTML = H2; t0 = performance.now(); scrollTo({top: 0}); history.replaceState(null, '', location.pathname); };
+const home = () => { res = null; me = null; view('form'); $('#title').innerHTML = H1; $('#title').style.fontSize = ''; $('#sub').innerHTML = H2; t0 = performance.now(); scrollTo({top: 0}); history.replaceState(null, '', location.pathname); };
 $('#again').onclick = home; MES.forEach((m, i) => $('#m').add(new Option(m, i + 1)));
 for (const id of ['#d', '#y']) $(id).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, ''); $('#err').textContent = ''; }); $('#m').onchange = () => { $('#err').textContent = ''; if (!$('#y').value) $('#y').focus(); };
 $('#form').onsubmit = (e) => { e.preventDefault(); const [d, m, y] = ['#d', '#m', '#y'].map((s) => +$(s).value), w = check(y, m, d); $('#err').textContent = w; if (!w) { music(); go(reading(y, m, d)); } };
 addEventListener('resize', size); size(); requestAnimationFrame(draw);
-Promise.all([['tiger', 'negro'], ['sheep', 'rojo'], ['rabbit', 'blanco']].map((x) => loadPet(...x))).then((p) => { pets = p; t0 = performance.now(); }).catch(() => {});
+Promise.all(['maestro', 'bola', 'nube'].map((x) => pic(x + '.webp'))).then((a) => { art = a; }).catch(() => {}); pic('palacio.webp').catch(() => {});
 const q = +new URLSearchParams(location.search).get('r'); if (q >= 1919 && q <= 2027 && D.seollal[q + 1]) go(info(q));   // opened from the app's browser: same result, only the animal year travels
