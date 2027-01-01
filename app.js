@@ -167,7 +167,7 @@ document.addEventListener('visibilitychange', () => document.hidden ? leave() : 
 const view = (v) => { mode = v; document.body.dataset.view = v; $('#form').hidden = v === 'result'; $('#result').hidden = $('#bar').hidden = v !== 'result'; };
 const KT = (s) => s.replace(/사주/g, '<span lang="ko">사주</span>');
 function fill(r) {
-  const st = D.stem[r.s], T = $('#title'), s = `Eres ${r.f ? 'una' : 'un'} ${r.es.toLowerCase()}`; T.textContent = s; T.style.fontSize = Math.min(33, (W - 36) / (s.length * .575)) + 'px'; $('#sub').textContent = '';
+  const st = D.stem[r.s], T = $('#title'), s = `Eres ${r.f ? 'una' : 'un'} ${r.es.toLowerCase()}!`; T.textContent = s; T.style.fontSize = Math.min(33, (W - 36) / (s.length * .575)) + 'px'; $('#sub').textContent = '';
   $('#trait').src = `rasgo_${r.name}.webp`; $('#nick').innerHTML = `${r.es}<small>en coreano, <span lang="ko">${r.ko}</span></small>`; const [k, p, q, ch] = D.combo[r.c];
   $('#els').innerHTML = rows(r).map(([b, t, el]) => `<div class="el">${el ? `<i class="${el}"></i>` : `<img src="icono_${r.name}.webp" alt="" width="42" height="42">`}<p><b>${b}</b>${t}</p></div>`).join('');
   $('#rel').textContent = k; $('#rText').textContent = p; $('#rStem').textContent = q; $('#reto').innerHTML = `<b>Tu reto:</b> ${ch}`;
